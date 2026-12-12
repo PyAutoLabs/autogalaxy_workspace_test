@@ -18,6 +18,7 @@ size datasets.
 
 ENV: jax full_datasets
 """
+
 from os import path
 
 import numpy as np
@@ -84,7 +85,9 @@ __Model__
 """
 pixelization = af.Model(
     ag.Pixelization,
-    mesh=ag.mesh.Delaunay(pixels=image_mesh.pixels, zeroed_pixels=image_mesh.edge_pixels),
+    mesh=ag.mesh.Delaunay(
+        pixels=image_mesh.pixels, zeroed_pixels=image_mesh.edge_pixels
+    ),
     regularization=ag.reg.AdaptSplit,
 )
 
