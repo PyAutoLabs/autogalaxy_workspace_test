@@ -6,7 +6,11 @@
 # here; the ceremony lives in the reusable workflow.
 set -e
 
-pip install ./PyAutoNerves ./PyAutoFit ./PyAutoArray ./PyAutoGalaxy
+# One command for the whole chain. pip then builds each library once, and every
+# requirement on a PyAuto library resolves to the checkout beside this one. A
+# second command with only the [optional] libraries could replace autonerves with
+# the PyPI release, and needed a forced reinstall of the local one after it.
+pip install ./PyAutoNerves ./PyAutoFit "./PyAutoArray[optional]" "./PyAutoGalaxy[optional]"
 # NOTE: no jax pin here, deliberately. One lived on this line until it was
 # found to be vestigial: autolens_workspace_test#82 added
 # `jax<0.7 jaxlib<0.7` solely to keep `tensorflow-probability==0.25.0`
@@ -16,25 +20,19 @@ pip install ./PyAutoNerves ./PyAutoFit ./PyAutoArray ./PyAutoGalaxy
 # owned by autonerves' base dependencies (jax>=0.12.0,<0.13, PyAutoNerves#215)
 # and is installed by the line above -- do not restate it here, it drifts.
 # The assertion at the end of this script checks the resolved version.
-pip install "./PyAutoArray[optional]" "./PyAutoGalaxy[optional]"
+#
 # NOTE: tensorflow-probability is no longer a dependency at all. The JAX
 # Matern-kernel path's modified-Bessel `bessel_kve` is vendored in PyAutoArray
 # (autoarray/inversion/regularization/bessel.py, PyAutoArray#694), replacing
 # the former `tfp-nightly` pin. Do NOT `pip install tensorflow-probability`
 # here: the stable 0.25.0 release crashes at import under modern JAX
 # (`jax.interpreters.xla.pytype_aval_mappings` was removed) and nothing needs it.
-# The [optional] re-resolution above can upgrade autonerves to the
-# stale PyPI release (setuptools_scm reports the local copy as
-# 1.0.dev0 from the shallow checkout). Pin the local source one
-# last time so site-packages has skip_latents() and other recent
-# autonerves APIs available at import time.
-pip install --force-reinstall --no-deps ./PyAutoNerves
 
 # Assert the resolved jax rather than inferring it from a green smoke run. This
-# install previously landed on a supported jax only because the [optional]
-# re-resolution above happened to undo the pin removed here -- correct by line
-# ordering, not by constraint. Reordering these lines now fails loudly at install
-# time instead of silently dropping the smoke suite onto an unsupported jax.
+# install previously landed on a supported jax only because a
+# second pip command happened to undo a pin made by the first -- correct by line
+# ordering, not by constraint. A wrong version now fails loudly at install time
+# instead of silently dropping the smoke suite onto an unsupported jax.
 python - <<'JAXCHECK'
 import jax
 

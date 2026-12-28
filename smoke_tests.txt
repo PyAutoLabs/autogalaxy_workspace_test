@@ -1,3 +1,4 @@
+# CI runs this list in 2 parts on 2 machines (.github/smoke_shards), so an entry cannot use a file which another entry writes.
 misc/aggregator/galaxies.py
 misc/aggregator/fit_imaging.py
 misc/aggregator/fit_interferometer.py
