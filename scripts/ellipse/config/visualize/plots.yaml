@@ -34,5 +34,4 @@ fit_interferometer: {}
 fit_ellipse:
   subplot_fit_ellipse: true
   data: true
-  data_no_ellipse: true
   ellipse_residuals: true
